@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Work — escritório virtual para o Claude Code</title>
+<meta name="description" content="Um escritório em pixel art que mostra, ao vivo, o que o Claude Code está fazendo no seu computador. Instale com um arquivo e controle pelo terminal." />
+<meta property="og:title" content="Work — escritório virtual para o Claude Code" />
+<meta property="og:description" content="Instale com um arquivo e veja seus agentes trabalhando num escritório em pixel art." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #f6f3ec;
+    --bg-2: #ece6d8;
+    --card: #ffffff;
+    --ink: #1c2235;
+    --muted: #5c6378;
+    --line: #d9d2c1;
+    --accent: #f0a63a;
+    --accent-ink: #2b1d05;
+    --accent-2: #3a64c8;
+    --ok: #2f8a57;
+    --warn-bg: #fff4dc;
+    --warn-line: #e9c77a;
+    --shadow: 0 1px 0 rgba(28, 34, 53, 0.06), 0 8px 24px rgba(28, 34, 53, 0.08);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #10131c;
+      --bg-2: #161b28;
+      --card: #1b2131;
+      --ink: #eef1f7;
+      --muted: #a3abc0;
+      --line: #2a3247;
+      --accent: #fac665;
+      --accent-ink: #241703;
+      --accent-2: #7cb3ff;
+      --ok: #5ccf8c;
+      --warn-bg: #2a2412;
+      --warn-line: #6b5726;
+      --shadow: 0 1px 0 rgba(0, 0, 0, 0.3), 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #10131c;
+    --bg-2: #161b28;
+    --card: #1b2131;
+    --ink: #eef1f7;
+    --muted: #a3abc0;
+    --line: #2a3247;
+    --accent: #fac665;
+    --accent-ink: #241703;
+    --accent-2: #7cb3ff;
+    --ok: #5ccf8c;
+    --warn-bg: #2a2412;
+    --warn-line: #6b5726;
+    --shadow: 0 1px 0 rgba(0, 0, 0, 0.3), 0 10px 30px rgba(0, 0, 0, 0.35);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.6 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent-2); }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 16px; }
+  .px { image-rendering: pixelated; shape-rendering: crispEdges; display: block; }
+
+  header.top { display: flex; align-items: center; gap: 12px; padding: 20px 0; }
+  header.top .name { font: 700 22px/1 "Pixelify Sans", Inter, sans-serif; letter-spacing: 0.5px; }
+  header.top nav { margin-left: auto; display: flex; gap: 18px; font-size: 14px; }
+  header.top nav a { color: var(--muted); text-decoration: none; }
+  header.top nav a:hover { color: var(--ink); }
+
+  .hero { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 40px; align-items: center; padding: 36px 0 56px; }
+  .hero h1 { font: 700 clamp(34px, 5vw, 52px)/1.08 "Pixelify Sans", Inter, sans-serif; margin: 0 0 16px; letter-spacing: 0.3px; }
+  .hero h1 em { font-style: normal; color: var(--accent); }
+  .hero p.lead { font-size: 18px; color: var(--muted); margin: 0 0 28px; max-width: 34em; }
+  .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: var(--accent); color: var(--accent-ink);
+    font: 700 18px/1 Inter, sans-serif; text-decoration: none;
+    padding: 18px 26px; border-radius: 10px;
+    box-shadow: 0 3px 0 rgba(0,0,0,0.18), var(--shadow);
+    transition: transform 0.08s ease, box-shadow 0.08s ease;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,0.18); }
+  .btn svg { width: 20px; height: 20px; }
+  .meta { font-size: 14px; color: var(--muted); }
+  .meta strong { color: var(--ink); font-weight: 600; }
+
+  .stage {
+    background: linear-gradient(180deg, var(--bg-2), var(--bg));
+    border: 1px solid var(--line); border-radius: 16px; padding: 28px;
+    display: grid; place-items: center; box-shadow: var(--shadow);
+  }
+  .stage svg.building { width: min(260px, 70%); height: auto; }
+
+  section { padding: 44px 0; border-top: 1px solid var(--line); }
+  section h2 { font: 700 28px/1.2 "Pixelify Sans", Inter, sans-serif; margin: 0 0 8px; }
+  section p.sub { color: var(--muted); margin: 0 0 24px; }
+
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; counter-reset: s; }
+  .step { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; box-shadow: var(--shadow); }
+  .step::before {
+    counter-increment: s; content: counter(s);
+    display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 8px;
+    background: var(--accent); color: var(--accent-ink); font: 700 16px/1 "Pixelify Sans", sans-serif; margin-bottom: 12px;
+  }
+  .step h3 { margin: 0 0 6px; font-size: 17px; }
+  .step p { margin: 0; color: var(--muted); font-size: 15px; }
+
+  .warn { margin-top: 18px; background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: 12px; padding: 16px 18px; font-size: 15px; }
+  .warn strong { display: block; margin-bottom: 4px; }
+
+  .term {
+    background: #0f1320; color: #d7deec; border-radius: 12px; padding: 18px 20px;
+    font: 14px/1.7 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow-x: auto;
+    border: 1px solid #232a3d; box-shadow: var(--shadow);
+  }
+  .term .p { color: #fac665; user-select: none; }
+  .term .r { color: #8fe0a8; }
+  .term div + div { margin-top: 6px; }
+
+  .grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .feat { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; }
+  .feat h3 { margin: 0 0 4px; font-size: 16px; }
+  .feat p { margin: 0; color: var(--muted); font-size: 15px; }
+
+  footer { border-top: 1px solid var(--line); padding: 28px 0 40px; color: var(--muted); font-size: 14px; }
+  footer p { margin: 4px 0; }
+
+  @media (max-width: 760px) {
+    .hero { grid-template-columns: 1fr; gap: 28px; padding-top: 16px; }
+    .stage { order: -1; padding: 20px; }
+    .steps, .grid2 { grid-template-columns: 1fr; }
+    header.top nav { display: none; }
+    .btn { width: 100%; justify-content: center; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <svg class="px" id="mark-small" width="32" height="28" viewBox="0 0 16 14" aria-hidden="true"></svg>
+    <span class="name">Work</span>
+    <nav>
+      <a href="#como">Como instalar</a>
+      <a href="#terminal">No terminal</a>
+      <a href="#perguntas">Perguntas</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="hero">
+      <div>
+        <h1>Seus agentes do Claude Code, <em>trabalhando num escritório</em>.</h1>
+        <p class="lead">O Work mostra ao vivo, em pixel art, o que o Claude Code está fazendo no seu computador: cada sessão vira um personagem na sala do projeto. E você controla tudo pelo próprio terminal.</p>
+        <div class="cta">
+          <a class="btn" id="download" href="https://github.com/eunathhan/work/releases/latest/download/Work.exe" download>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m6 10 6 6 6-6"/><path d="M4 21h16"/></svg>
+            Baixar o Work para Windows
+          </a>
+          <span class="meta" id="meta"><strong>Windows 10 e 11</strong> · um arquivo só · cerca de 100 MB</span>
+        </div>
+      </div>
+      <div class="stage" aria-hidden="true">
+        <svg class="px building" id="mark-big" viewBox="0 0 16 14"></svg>
+      </div>
+    </div>
+
+    <section id="como">
+      <h2>Instalar em 3 passos</h2>
+      <p class="sub">Não precisa de Node, Docker nem configuração. Só do Claude Code.</p>
+      <div class="steps">
+        <div class="step">
+          <h3>Baixe</h3>
+          <p>Clique no botão acima. O navegador baixa o arquivo <code>Work.exe</code>.</p>
+        </div>
+        <div class="step">
+          <h3>Abra</h3>
+          <p>Dê dois cliques no <code>Work.exe</code>. O escritório abre no navegador e se liga sozinho ao Claude Code.</p>
+        </div>
+        <div class="step">
+          <h3>Use o Claude Code</h3>
+          <p>Trabalhe normalmente. Cada sessão aparece como um personagem; peça mudanças no escritório pelo terminal.</p>
+        </div>
+      </div>
+      <div class="warn" role="note">
+        <strong>O Windows vai mostrar "O Windows protegeu o computador".</strong>
+        É porque o Work ainda não tem assinatura digital. Clique em <em>Mais informações</em> e depois em <em>Executar assim mesmo</em>. A janela preta que abre é o Work rodando: fechar a janela desliga o escritório.
+      </div>
+    </section>
+
+    <section id="terminal">
+      <h2>Controle pelo terminal</h2>
+      <p class="sub">Com o Work aberto, é só pedir ao Claude Code, em português mesmo.</p>
+      <div class="term" role="img" aria-label="Exemplo de conversa no terminal com o Claude Code">
+        <div><span class="p">&gt; </span>mostre o escritório</div>
+        <div class="r">Salas: loja-virtual. Ana (principal) em loja-virtual: trabalhando · Editando Carrinho.tsx</div>
+        <div><span class="p">&gt; </span>contrate a Bia para revisar código, jeito calmo, visual feminino</div>
+        <div class="r">Bia entrou na equipe do escritório (subagente "bia").</div>
+        <div><span class="p">&gt; </span>renomeie a sala loja-virtual para Loja</div>
+        <div class="r">Sala "loja-virtual" agora se chama "Loja".</div>
+      </div>
+      <div class="grid2" style="margin-top:16px">
+        <div class="feat"><h3>Contrate e demita</h3><p>Funcionários viram subagentes do Claude Code e dormem no alojamento quando não estão trabalhando.</p></div>
+        <div class="feat"><h3>Gerente de tokens</h3><p>O Sargento Gaudard avisa quando alguém relê arquivos ou repete buscas, para gastar menos.</p></div>
+        <div class="feat"><h3>Luz por presença</h3><p>As salas acendem quando alguém acordado entra e apagam quando sai.</p></div>
+        <div class="feat"><h3>Tudo no seu computador</h3><p>O Work lê as conversas do Claude Code localmente. Nada do seu trabalho é enviado para a internet.</p></div>
+      </div>
+    </section>
+
+    <section id="perguntas">
+      <h2>Perguntas</h2>
+      <div class="grid2">
+        <div class="feat"><h3>Funciona no Mac ou no Linux?</h3><p>Ainda não: esta versão é só para Windows.</p></div>
+        <div class="feat"><h3>Como desinstalar?</h3><p>No terminal, <code>claude mcp remove --scope user work</code>; depois apague o <code>Work.exe</code> e as pastas <code>%APPDATA%\Work</code> e <code>%LOCALAPPDATA%\Work</code>.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Work é feito a partir do <a href="https://github.com/marmottajr/habblaud">Habblaud</a>, de Márcio Junior, sob a <a href="LICENSE">licença MIT</a>.</p>
+    <p>Claude e Claude Code são marcas da Anthropic. O Work não é um produto da Anthropic.</p>
+  </footer>
+</div>
+
+<script>
+  // Logotipo em pixels (o mesmo prédio da interface do Work), desenhado em SVG.
+  (function () {
+    var rows = [
+      '.....######.....',
+      '.....#rrrr#.....',
+      '..############..',
+      '..#llllllllll#..',
+      '..#lwwlwwlbbl#..',
+      '..#lwwlwwlbbl#..',
+      '..#llllllllll#..',
+      '..#lbblwwlwwl#..',
+      '..#lbblwwlwwl#..',
+      '..#llllllllll#..',
+      '..#lwwlddlbbl#..',
+      '..#lwwlddlbbl#..',
+      '..#llllddllll#..',
+      '################',
+    ];
+    var pal = { '#': '#2b3550', l: '#dfe6f2', r: '#ff8a5b', w: '#ffd36b', b: '#7cc8ff', d: '#3a4566' };
+    var ns = 'http://www.w3.org/2000/svg';
+    ['mark-small', 'mark-big'].forEach(function (id) {
+      var svg = document.getElementById(id);
+      if (!svg) return;
+      rows.forEach(function (row, y) {
+        for (var x = 0; x < row.length; x++) {
+          var c = pal[row[x]];
+          if (!c) continue;
+          var r = document.createElementNS(ns, 'rect');
+          r.setAttribute('x', x); r.setAttribute('y', y); r.setAttribute('width', 1); r.setAttribute('height', 1); r.setAttribute('fill', c);
+          svg.appendChild(r);
+        }
+      });
+    });
+  })();
+
+  // Versão e tamanho da release mais nova (se a API do GitHub responder; senão fica o texto fixo).
+  (function () {
+    try {
+      fetch('https://api.github.com/repos/eunathhan/work/releases/latest')
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (rel) {
+          if (!rel) return;
+          var exe = (rel.assets || []).filter(function (a) { return /\.exe$/i.test(a.name); })[0];
+          if (!exe) return;
+          var mb = Math.round(exe.size / 1048576);
+          document.getElementById('meta').innerHTML = '<strong>Windows 10 e 11</strong> · versão ' + rel.tag_name.replace(/^v/, '') + ' · ' + mb + ' MB';
+        })
+        .catch(function () {});
+    } catch (e) {}
+  })();
+</script>
+</body>
+</html>
