@@ -79,7 +79,9 @@
   header.top nav a { color: var(--muted); text-decoration: none; }
   header.top nav a:hover { color: var(--ink); }
 
-  .hero { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 40px; align-items: center; padding: 36px 0 56px; }
+  .hero { padding: 36px 0 40px; text-align: center; }
+  .hero .lead { margin-left: auto !important; margin-right: auto !important; }
+  .hero .cta { justify-content: center; }
   .hero h1 { font: 700 clamp(34px, 5vw, 52px)/1.08 "Pixelify Sans", Inter, sans-serif; margin: 0 0 16px; letter-spacing: 0.3px; }
   .hero h1 em { font-style: normal; color: var(--accent); }
   .hero p.lead { font-size: 18px; color: var(--muted); margin: 0 0 28px; max-width: 34em; }
@@ -98,12 +100,46 @@
   .meta { font-size: 14px; color: var(--muted); }
   .meta strong { color: var(--ink); font-weight: 600; }
 
-  .stage {
-    background: linear-gradient(180deg, var(--bg-2), var(--bg));
-    border: 1px solid var(--line); border-radius: 16px; padding: 28px;
-    display: grid; place-items: center; box-shadow: var(--shadow);
+  /* Janela com o programa rodando */
+  .window {
+    border-radius: 14px; overflow: hidden; background: #0f1320;
+    border: 1px solid #232a3d; box-shadow: 0 2px 0 rgba(0,0,0,0.08), 0 24px 60px rgba(28, 34, 53, 0.28);
   }
-  .stage svg.building { width: min(260px, 70%); height: auto; }
+  .window .bar { display: flex; align-items: center; gap: 7px; padding: 10px 14px; background: #161b28; border-bottom: 1px solid #232a3d; }
+  .window .bar i { width: 11px; height: 11px; border-radius: 50%; background: #3a4255; display: block; }
+  .window .bar i:nth-child(1) { background: #ff6b5b; } .window .bar i:nth-child(2) { background: #f6c443; } .window .bar i:nth-child(3) { background: #3fc767; }
+  .window .bar span { margin-left: 10px; font: 12px/1 ui-monospace, Consolas, monospace; color: #8b93a8; }
+  .window video, .window img { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+  .showcase { padding: 0 0 20px; }
+  /* trailer: começa mudo (regra dos navegadores); o botão liga o som e volta ao início */
+  .trailer { position: relative; aspect-ratio: 16 / 9; background: #0b0e16; }
+  .trailer video { width: 100%; height: 100%; image-rendering: auto; }
+  .sound {
+    position: absolute; right: 12px; top: 12px; display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(11, 14, 22, 0.82); color: #fff; border: 1px solid rgba(250, 198, 101, 0.6); border-radius: 999px;
+    font: 600 14px/1 Inter, sans-serif; padding: 10px 16px; cursor: pointer; backdrop-filter: blur(4px);
+  }
+  .sound:hover { background: rgba(11, 14, 22, 0.95); }
+  .sound[aria-pressed="true"] { border-color: rgba(255, 255, 255, 0.3); }
+  .showcase .cap { text-align: center; font-size: 13px; color: var(--muted); margin: 12px 0 0; }
+
+  .shots { display: grid; grid-template-columns: 1.25fr 1fr; gap: 18px; align-items: start; }
+  .shot { margin: 0; }
+  .shot figcaption { font-size: 14px; color: var(--muted); margin-top: 10px; }
+  .shot figcaption strong { color: var(--ink); display: block; font-size: 15px; }
+  .shots .wide { grid-column: 1 / -1; }
+
+  .eco { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: center; }
+  .eco ul { margin: 0; padding-left: 20px; color: var(--muted); }
+  .eco li + li { margin-top: 8px; }
+  .eco-card {
+    background: #161b28; color: #eef1f7; border: 1px solid #2a3247; border-radius: 14px; padding: 22px 24px;
+    box-shadow: var(--shadow); position: relative;
+  }
+  .eco-card .tag { position: absolute; top: 14px; right: 16px; font-size: 11px; letter-spacing: 0.5px; text-transform: uppercase; color: #8b93a8; border: 1px solid #2a3247; border-radius: 6px; padding: 2px 7px; }
+  .eco-card h3 { padding-right: 70px; font: 700 20px/1.2 Inter, sans-serif; margin: 0 0 14px; color: #5ccf8c; }
+  .eco-card p { margin: 0 0 6px; font-size: 15px; }
+  .eco-card .note { margin-top: 14px; font-size: 13px; color: #a3abc0; }
 
   section { padding: 44px 0; border-top: 1px solid var(--line); }
   section h2 { font: 700 28px/1.2 "Pixelify Sans", Inter, sans-serif; margin: 0 0 8px; }
@@ -140,9 +176,10 @@
   footer p { margin: 4px 0; }
 
   @media (max-width: 760px) {
-    .hero { grid-template-columns: 1fr; gap: 28px; padding-top: 16px; }
-    .stage { order: -1; padding: 20px; }
-    .steps, .grid2 { grid-template-columns: 1fr; }
+    .hero { padding-top: 16px; }
+    .steps, .grid2, .shots, .eco { grid-template-columns: 1fr; }
+    .window .bar span { display: none; }
+    .sound { font-size: 12px; padding: 7px 11px; right: 8px; top: 8px; }
     header.top nav { display: none; }
     .btn { width: 100%; justify-content: center; }
   }
@@ -154,6 +191,8 @@
     <svg class="px" id="mark-small" width="32" height="28" viewBox="0 0 16 14" aria-hidden="true"></svg>
     <span class="name">Work</span>
     <nav>
+      <a href="#dentro">Por dentro</a>
+      <a href="#economia">Economia</a>
       <a href="#como">Como instalar</a>
       <a href="#terminal">No terminal</a>
       <a href="#perguntas">Perguntas</a>
@@ -173,10 +212,62 @@
           <span class="meta" id="meta"><strong>Windows 10 e 11</strong> · um arquivo só · cerca de 100 MB</span>
         </div>
       </div>
-      <div class="stage" aria-hidden="true">
-        <svg class="px building" id="mark-big" viewBox="0 0 16 14"></svg>
-      </div>
     </div>
+
+    <div class="showcase">
+      <div class="window">
+        <div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>localhost:4747 · Work</span></div>
+        <div class="trailer">
+          <video id="trailer" autoplay muted loop playsinline preload="auto" aria-label="Trailer do Work, com legendas: o escritório em movimento, os balões de tarefa, o assistente de início e a economia em reais">
+            <source src="img/trailer.webm" type="video/webm" />
+            <img src="img/escritorio.webp" alt="O escritório do Work com agentes trabalhando" />
+          </video>
+          <button class="sound" id="sound" type="button" aria-pressed="false">🔊 Ativar som</button>
+        </div>
+      </div>
+      <p class="cap">Trailer feito com o Work no modo demonstração. No seu computador, cada personagem é uma sessão real da sua IA.</p>
+    </div>
+
+    <section id="dentro">
+      <h2>Veja por dentro</h2>
+      <p class="sub">Cada projeto vira uma sala. Cada conversa com a IA vira alguém trabalhando nela.</p>
+      <div class="shots">
+        <figure class="shot wide">
+          <div class="window"><div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>Escritório</span></div><img src="img/escritorio.webp" alt="Tela do Work: lista de agentes à esquerda, salas no centro e o registro de atividade embaixo" loading="lazy" /></div>
+          <figcaption><strong>Tudo o que a IA está fazendo, numa tela só</strong>Quem está trabalhando, em que projeto e em qual tarefa, com o registro de cada passo e um aviso quando alguém precisa de você.</figcaption>
+        </figure>
+        <figure class="shot">
+          <div class="window"><img src="img/cena.webp" alt="Salas do escritório com personagens nas mesas e balões de tarefa" loading="lazy" /></div>
+          <figcaption><strong>Balões mostram a tarefa do momento</strong>"Pensando...", "Executando ingest.py", "Responder uma pergunta": dá para acompanhar sem abrir o terminal.</figcaption>
+        </figure>
+        <figure class="shot">
+          <div class="window"><img src="img/assistente.webp" alt="Assistente de início do Work perguntando quanto você paga por mês pela IA" loading="lazy" /></div>
+          <figcaption><strong>Começa com um assistente</strong>Na primeira vez, o Work pergunta qual IA você usa, o plano, onde quer comandar e quanto paga por mês.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="economia">
+      <div class="eco">
+        <div>
+          <h2>Quanto seus tokens custam, em reais</h2>
+          <p class="sub">O Sargento Gaudard, gerente do escritório, aponta quando a IA relê arquivos que já leu. O Work transforma isso em dinheiro.</p>
+          <ul>
+            <li><strong>Desperdício em R$:</strong> o que você paga por mês × a parte dos tokens gasta com releituras.</li>
+            <li><strong>Economia:</strong> quanto o desperdício caiu desde a sua primeira semana de uso.</li>
+            <li>É uma estimativa feita no seu computador, a partir do valor que você informa.</li>
+          </ul>
+        </div>
+        <div class="eco-card" role="img" aria-label="Exemplo do cartão Economia de tokens">
+          <span class="tag">exemplo</span>
+          <h3>Você economizou R$ 33,00 este mês</h3>
+          <p>Tokens usados no mês: 40,0 mi</p>
+          <p>Desperdício apontado pelo Gerente: 1,6 mi tokens</p>
+          <p>Custo do desperdício no mês: R$ 22,00</p>
+          <p class="note">Estimativa: parte do que você paga por mês (R$ 550,00) e conta só as releituras de arquivo inteiro além do limite do Gerente.</p>
+        </div>
+      </div>
+    </section>
 
     <section id="como">
       <h2>Instalar em 3 passos</h2>
@@ -270,6 +361,19 @@
           svg.appendChild(r);
         }
       });
+    });
+  })();
+
+  // Trailer: liga/desliga o som. Ao ligar, volta ao começo para ouvir a música desde o início.
+  (function () {
+    var v = document.getElementById('trailer'), b = document.getElementById('sound');
+    if (!v || !b) return;
+    b.addEventListener('click', function () {
+      var on = v.muted;
+      v.muted = !on;
+      if (on) { v.currentTime = 0; v.play(); }
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.textContent = on ? '🔇 Tirar o som' : '🔊 Ativar som';
     });
   })();
 
